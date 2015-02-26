@@ -26,45 +26,55 @@ class WeatherAPI {
     header('Content-type: text/html');
   }
 
-  
-
   function readData() {
     $this->sendResponseHeader();
+    $datetime = new DateTime();
     echo "<html><head/><body>";
-    $stmt = $this->db->prepare('SELECT id, location, temperature, timestamp, registered_time FROM weather order by id asc');
+    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.timestamp, t1.registered_time FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location  order by id desc limit 100');
     $stmt->execute();
-    $stmt->bind_result($id, $location, $temperature, $timestamp, $reg_time);
+    $stmt->bind_result($id, $location, $location_name, $temperature, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
-    echo "<tr><td>ID</td><td>time</td><td>location</td><td>Temperature</td><td>Registered time</td></tr>";
+    echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Registered time</td></tr>";
     while ($stmt->fetch()) {
-      echo "<tr><td>$id</td><td>$timestamp</td><td>$location</td><td>$temperature</td><td>$reg_time</td></tr>";
+      $timeofthis = new DateTime();
+      $timeofthis->setTimeStamp($timestamp);
+      $difftime = $datetime->diff($timeofthis);
+      $diffstr = $difftime->format(' %H:%I:%S');
+      echo "<tr><td>$id</td><td>$diffstr</td><td>$location_name / $location</td><td>$temperature</td><td>$reg_time</td></tr>";
     }
     $stmt->close();
     echo "</table></body></html>";
   }
 
-    function addData() {
-      if (isset($_POST["location"]) && isset($_POST["temperature"])) {
-	$location = $_POST["location"];
-	$temperature = $_POST["temperature"];
-	$timestamp = $_POST["timestamp"];
-	$dateTime = new DateTime();
-	$reg_timestamp = $dateTime->getTimeStamp();
-	$stmt = $this->db->prepare('insert into weather(location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?)');
-	$stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
-	$stmt->execute();
-	$stmt->close();
-	$this->sendResponseHeader("text/plain");
-	echo "OK";
-      } else {
-	sendErrorHeader();
-	var_dump($_POST);
-      }
+  function addData() {
+    if (isset($_POST["location"]) && isset($_POST["temperature"])) {
+      $location = $_POST["location"];
+      $temperature = $_POST["temperature"];
+      $timestamp = $_POST["timestamp"];
+      $dateTime = new DateTime();
+      $reg_timestamp = $dateTime->getTimeStamp();
+      $stmt = $this->db->prepare('insert into weather(location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?)');
+      $stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
+      $stmt->execute();
+      $stmt->close();
+      $this->sendResponseHeader("text/plain");
+      echo "OK";
+    } else {
+      sendErrorHeader();
+      var_dump($_POST);
     }
+  }
 
-    function __destruct() {
-      $this->db->close();
+  function isValidPost() {
+    if (isset($_POST["location"]) && isset($_POST["temperature"])) {
+      return true;
     }
+    return false;
+  }
+ 
+  function __destruct() {
+    $this->db->close();
+  }
 }
  
 ?>
