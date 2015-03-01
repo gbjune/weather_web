@@ -13,7 +13,7 @@ class WeatherAPI {
     $this->db->autocommit(FALSE);
   }
 
-  function sendResponseHeader($content_type = "text/html") {
+  function sendResponseHeader($content_type) {
     $status_header = 'HTTP/1.1 ' . 200 . ' ' . 'OK';
     header($status_header);
     header('Content-type: ' . $content_type);
@@ -24,10 +24,30 @@ class WeatherAPI {
     $status_header = 'HTTP/1.1 ' . 500 . ' ' . 'Internal Server Error';
     header($status_header);
     header('Content-type: text/html');
+    echo "<html><head/><body>Error</body></html>"; 
   }
 
+  function readNumberOfElements($location, $number) {
+    $data = array();
+    $stmt = $this->db->prepare('SELECT t1.id, t1.temperature, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? order by id desc limit ?');
+    $stmt->bind_param('si', $location, $number);
+    $stmt->execute();
+    $stmt->bind_result($id, $temperature, $timestamp);
+    $datetime = new DateTime();
+    $i = 0;
+    while ($stmt->fetch()) {
+      $thatDateTime = new DateTime();
+      $thatDateTime->setTimeStamp($timestamp);
+      $timeStampDiff = $datetime->diff($thatDateTime);
+      $data[] = array($timeStampDiff->format('%H:%I:%S') , $i++ , $temperature);
+      //$data[] = array($, $temperature);
+    }
+    $stmt->close();
+    return array_reverse($data);
+  }
+    
   function readData() {
-    $this->sendResponseHeader();
+    $this->sendResponseHeader("text/html");
     $datetime = new DateTime();
     echo "<html><head/><body>";
     $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.timestamp, t1.registered_time FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location  order by id desc limit 100');
@@ -61,7 +81,6 @@ class WeatherAPI {
       echo "OK";
     } else {
       sendErrorHeader();
-      var_dump($_POST);
     }
   }
 
@@ -78,4 +97,3 @@ class WeatherAPI {
 }
  
 ?>
-
