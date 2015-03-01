@@ -34,12 +34,14 @@ class WeatherAPI {
     $stmt->execute();
     $stmt->bind_result($id, $temperature, $timestamp);
     $datetime = new DateTime();
-    $i = 0;
+    // we want the first returned row to be the last in the set, 
+    // as it is returned descencing (to get limit)
+    $i = $stmt->num_rows ;
     while ($stmt->fetch()) {
       $thatDateTime = new DateTime();
       $thatDateTime->setTimeStamp($timestamp);
       $timeStampDiff = $datetime->diff($thatDateTime);
-      $data[] = array($timeStampDiff->format('%H:%I:%S') , $i++ , $temperature);
+      $data[] = array($id , $i-- , $temperature);
       //$data[] = array($, $temperature);
     }
     $stmt->close();
