@@ -40,8 +40,8 @@ class WeatherAPI {
     while ($stmt->fetch()) {
       $thatDateTime = new DateTime();
       $thatDateTime->setTimeStamp($timestamp);
-      $timeStampDiff = $datetime->diff($thatDateTime);
-      $data[] = array($id , $i-- , $temperature);
+      $timeStampDiff = $datetime->diff($thatDateTime)->format('%H:%I:%S');
+      $data[] = array($datetime->diff($thatDateTime)->format('%H:%I:%S') , $timestamp  , $temperature);
       //$data[] = array($, $temperature);
     }
     $stmt->close();
@@ -52,7 +52,7 @@ class WeatherAPI {
     $this->sendResponseHeader("text/html");
     $datetime = new DateTime();
     echo "<html><head/><body>";
-    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.timestamp, t1.registered_time FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location  order by id desc limit 100');
+    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by id desc limit 100');
     $stmt->execute();
     $stmt->bind_result($id, $location, $location_name, $temperature, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
