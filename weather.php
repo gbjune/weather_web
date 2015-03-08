@@ -38,11 +38,11 @@ class WeatherAPI {
     // as it is returned descencing (to get limit)
     $i = $stmt->num_rows ;
     while ($stmt->fetch()) {
-      $thatDateTime = new DateTime();
-      $thatDateTime->setTimeStamp($timestamp);
-      $timeStampDiff = $datetime->diff($thatDateTime)->format('%H:%I:%S');
-      $data[] = array($datetime->diff($thatDateTime)->format('%H:%I:%S') , $timestamp  , $temperature);
-      //$data[] = array($, $temperature);
+      //$thatDateTime = new DateTime();
+      //    $thatDateTime->setTimeStamp($timestamp);
+      //$timeStampDiff = $datetime->diff($thatDateTime)->format('%H:%I:%S');
+      $data[] = array('' , $timestamp  , $temperature);
+      
     }
     $stmt->close();
     return array_reverse($data);
