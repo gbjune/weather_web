@@ -13,6 +13,34 @@ class WeatherAPI {
     $this->db->autocommit(FALSE);
   }
 
+  function mergeArrays($array1, $array2) {
+    $retArr = array();
+    $i = 0;
+    $j = 0;
+    $s1 = count($array1);
+    $s2 = count($array2);
+    while ($i < $s1 && $j < $s2) {
+      if ($array1[$i][1] < $array2[$j][1]) {
+	$retArr[] = array($array1[$i][0], $array1[$i][1], $array1[$i][2], '');
+	$i++;
+      } else {
+	$retArr[] = array($array2[$j][0], $array2[$j][1], '', $array2[$j][2]);
+	$j++;
+      }
+    }
+    while ($i < $s1) {
+      $retArr[] = array($array1[$i][0], $array1[$i][1], $array1[$i][2], '');
+      $i++;
+    }
+
+    while ($j < $s2) {
+      $retArr[] = array($array2[$j][0], $array2[$j][1], '', $array2[$j][2]);
+      $j++;
+    }
+    return $retArr;
+  }
+
+
   function sendResponseHeader($content_type) {
     $status_header = 'HTTP/1.1 ' . 200 . ' ' . 'OK';
     header($status_header);
@@ -27,6 +55,23 @@ class WeatherAPI {
     echo "<html><head/><body>Error</body></html>"; 
   }
 
+  function readDataTimeRange($location, $tsbegin, $tsend) {
+    $data = array();
+    $stmt = $this->db->prepare('SELECT t1.id, t1.temperature, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? AND t1.timestamp > ? AND t1.timestamp < ? order by id desc');
+    $stmt->bind_param('sii', $location, $tsbegin, $tsend);
+    $stmt->execute();
+    $stmt->bind_result($id, $temperature, $timestamp);
+    $datetime = new DateTime();
+    // we want the first returned row to be the last in the set,                
+    // as it is returned descencing (to get limit)                              
+    while ($stmt->fetch()) {
+      $data[] = array($timestamp, $timestamp  , $temperature);
+    }
+    $stmt->close();
+    return array_reverse($data);
+  }
+
+
   function readNumberOfElements($location, $number) {
     $data = array();
     $stmt = $this->db->prepare('SELECT t1.id, t1.temperature, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? order by id desc limit ?');
@@ -38,10 +83,7 @@ class WeatherAPI {
     // as it is returned descencing (to get limit)
     $i = $stmt->num_rows ;
     while ($stmt->fetch()) {
-      //$thatDateTime = new DateTime();
-      //    $thatDateTime->setTimeStamp($timestamp);
-      //$timeStampDiff = $datetime->diff($thatDateTime)->format('%H:%I:%S');
-      $data[] = array('' , $timestamp  , $temperature);
+      $data[] = array($timestamp , $timestamp  , $temperature);
       
     }
     $stmt->close();
