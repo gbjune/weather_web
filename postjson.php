@@ -20,12 +20,11 @@ if (isset($_POST["jsontempdata"])) {
     } else {
       $weatherapi->sendErrorHeader();
       echo "No data inserted. something went wrong";
-      print_r($data["data"]);
     }
 }
 else {
   $weatherapi->sendErrorHeader();
-  echo "Error";
+  echo "Error - unknown";
 }
 
 ?>

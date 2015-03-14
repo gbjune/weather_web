@@ -52,7 +52,6 @@ class WeatherAPI {
     $status_header = 'HTTP/1.1 ' . 500 . ' ' . 'Internal Server Error';
     header($status_header);
     header('Content-type: text/plain');
-    echo "Error"; 
   }
 
   function readDataTimeRange($location, $tsbegin, $tsend) {
