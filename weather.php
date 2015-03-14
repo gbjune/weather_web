@@ -51,8 +51,8 @@ class WeatherAPI {
   {
     $status_header = 'HTTP/1.1 ' . 500 . ' ' . 'Internal Server Error';
     header($status_header);
-    header('Content-type: text/html');
-    echo "<html><head/><body>Error</body></html>"; 
+    header('Content-type: text/plain');
+    echo "Error"; 
   }
 
   function readDataTimeRange($location, $tsbegin, $tsend) {
@@ -110,6 +110,18 @@ class WeatherAPI {
     echo "</table></body></html>";
   }
 
+  function addDataRow($location, $temperature, $timestamp) {
+    $dateTime = new DateTime();
+    $reg_timestamp = $dateTime->getTimeStamp();
+    $stmt = $this->db->prepare('insert into weather (location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?);');
+    if ($stmt == false) { 
+      echo"Error" . $this->db->errno;
+    }
+    $stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
+    $stmt->execute();
+    $stmt->close();
+  }
+
   function addData() {
     if (isset($_POST["location"]) && isset($_POST["temperature"])) {
       $location = $_POST["location"];
@@ -117,7 +129,7 @@ class WeatherAPI {
       $timestamp = $_POST["timestamp"];
       $dateTime = new DateTime();
       $reg_timestamp = $dateTime->getTimeStamp();
-      $stmt = $this->db->prepare('insert into weather(location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?)');
+      $stmt = $this->db->prepare('insert into weather (location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?)');
       $stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
       $stmt->execute();
       $stmt->close();
