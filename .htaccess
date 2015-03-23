@@ -1,0 +1,8 @@
+AuthUserFile /home1/geirbjun/.weatherhtpasswd
+AuthGroupFile /dev/null
+AuthName "Please enter password"
+AuthType Basic
+Require valid-user
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

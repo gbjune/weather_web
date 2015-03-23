@@ -11,6 +11,19 @@ class WeatherAPI {
 			   $data["password"],
 			   $data["database"]);
     $this->db->autocommit(FALSE);
+    $this->db->query("SET timezone = '+01:00'");
+  }
+
+  function updateTimestamp($address, $time) {
+    $updatestmt = $this->db->prepare('update uptimedata set uptime=? where address like ?');
+    $updatestmt->bind_param('is', $time, $address);
+    $updatestmt->execute();
+    if ($updatesmt->affected_rows == 0) {
+      $stmt2 = $this->db->prepare('insert into uptimedata (address, uptime) VALUES (?, ?)');
+      $stmt2->bind_param('si', $address, $time);
+      $stmt2->execute();
+     }
+    
   }
 
   function mergeArrays($array1, $array2) {
@@ -54,6 +67,24 @@ class WeatherAPI {
     header('Content-type: text/plain');
   }
 
+  function readHumidityDataTimeRange($location, $tsbegin, $tsend) {
+    $data = array();
+    $stmt = $this->db->prepare('SELECT t1.id, t1.humidity, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? AND t1.timestamp > ? AND t1.timestamp < ? order by id desc');
+    $stmt->bind_param('sii', $location, $tsbegin, $tsend);
+    $stmt->execute();
+    $stmt->bind_result($id, $humidity, $timestamp);
+    $datetime = new DateTime();
+    // we want the first returned row to be the last in the set,                                          
+    // as it is returned descencing (to get limit)                                                        
+    while ($stmt->fetch()) {
+      $data[] = array($timestamp, $timestamp, $humidity);
+    }
+    $stmt->close();
+    return array_reverse($data);
+  }
+
+
+
   function readDataTimeRange($location, $tsbegin, $tsend) {
     $data = array();
     $stmt = $this->db->prepare('SELECT t1.id, t1.temperature, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? AND t1.timestamp > ? AND t1.timestamp < ? order by id desc');
@@ -93,17 +124,17 @@ class WeatherAPI {
     $this->sendResponseHeader("text/html");
     $datetime = new DateTime();
     echo "<html><head/><body>";
-    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.timestamp desc limit 100');
+    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.humidity, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.timestamp desc limit 100');
     $stmt->execute();
-    $stmt->bind_result($id, $location, $location_name, $temperature, $timestamp, $reg_time);
+    $stmt->bind_result($id, $location, $location_name, $temperature, $humidity, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
-    echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Registered time</td></tr>";
+    echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Humidity (DHT11)</td><td>Registered time</td></tr>";
     while ($stmt->fetch()) {
       $timeofthis = new DateTime();
       $timeofthis->setTimeStamp($timestamp);
       $difftime = $datetime->diff($timeofthis);
       $diffstr = $difftime->format(' %H:%I:%S');
-      echo "<tr><td>$id</td><td>$diffstr</td><td>$location_name / $location</td><td>$temperature</td><td>$reg_time</td></tr>";
+      echo "<tr><td>$id</td><td>$diffstr</td><td>$location_name / $location</td><td>$temperature</td><td>$humidity</td><td>$reg_time</td></tr>";
     }
     $stmt->close();
     echo "</table></body></html>";
@@ -120,6 +151,19 @@ class WeatherAPI {
     $stmt->execute();
     $stmt->close();
   }
+
+  function addDataRowH($location, $temperature, $timestamp, $humidity) {
+    $dateTime = new DateTime();
+    $reg_timestamp = $dateTime->getTimeStamp();
+    $stmt = $this->db->prepare('insert into weather (location, temperature, humidity, timestamp, registered_time) VALUES(?, ?, ?, ?, ?);');
+    if ($stmt == false) {
+      echo"Error" . $this->db->errno;
+    }
+    $stmt->bind_param("sddii", $location, $temperature, $humidity, $timestamp, $reg_timestamp);
+    $stmt->execute();
+    $stmt->close();
+  }
+
 
   function addData() {
     if (isset($_POST["location"]) && isset($_POST["temperature"])) {
