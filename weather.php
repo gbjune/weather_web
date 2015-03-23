@@ -18,7 +18,7 @@ class WeatherAPI {
     $updatestmt = $this->db->prepare('update uptimedata set uptime=? where address like ?');
     $updatestmt->bind_param('is', $time, $address);
     $updatestmt->execute();
-    if ($updatesmt->affected_rows == 0) {
+    if ($updatestmt->affected_rows == 0) {
       $stmt2 = $this->db->prepare('insert into uptimedata (address, uptime) VALUES (?, ?)');
       $stmt2->bind_param('si', $address, $time);
       $stmt2->execute();

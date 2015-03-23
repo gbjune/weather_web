@@ -19,7 +19,7 @@ if (isset($_POST["jsontempdata"])) {
 	$i++;
     }
     if ((array_key_exists("uptime", $data)) && (array_key_exists("id", $data))) {
-      
+      $weatherapi->updateTimestamp($data["id"], $data["uptime"]);
     }
 
     if ($i > 0) {
