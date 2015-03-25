@@ -26,7 +26,18 @@ class WeatherAPI {
     
   }
 
-  function mergeArrays($array1, $array2) {
+  function getLocations() {
+    $data = array();
+    $stmt = $this->db->prepare('select distinct location_name from locations order by location_name');
+    $stmt->execute();
+    $stmt->bind_result($location);
+    while ($stmt->fetch()) {
+      $data[] = $location;
+    }
+    return $data;
+  }
+
+  Function mergeArrays($array1, $array2) {
     $retArr = array();
     $i = 0;
     $j = 0;
