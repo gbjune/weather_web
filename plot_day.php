@@ -44,6 +44,7 @@ if ($include2 == True) {
   $plotColors = array("red");
 }
 
+$plot->SetPlotAreaWorld($beginTime, NULL, $endTime, NULL);
 $plot->SetImageBorderType('plain');
 $plot->SetPlotType('linepoints');
 $plot->SetDataType('data-data');
