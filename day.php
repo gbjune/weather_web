@@ -62,7 +62,8 @@ foreach ($options as $option) {
     echo '<option value="'.$option.'">'.$option.'</option>' . "\n";
   }
 }
-echo "</select></form><p/>\n";
+echo '</select>';
+echo "</form><p/>\n";
 
 echo '<img src="plot_day.php?' . $getstr .'">'; 
 
