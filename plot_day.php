@@ -46,7 +46,7 @@ if ($include2 == True) {
 
 $plot->SetPlotAreaWorld($beginTime, NULL, $endTime, NULL);
 $plot->SetImageBorderType('plain');
-$plot->SetPlotType('linepoints');
+$plot->SetPlotType('lines');
 $plot->SetDataType('data-data');
 
 $plot->SetDataValues($values);
@@ -58,7 +58,7 @@ $text = "Temperature plot: " . $_GET["dayformat"];
 $plot->SetTitle($text);
 
 $plot->TuneYAutoTicks(10, 'decimal', True);
-
+$plot->SetNumXTicks(24);
 $plot->DrawGraph();
 
 ?>
