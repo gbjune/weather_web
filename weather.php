@@ -14,16 +14,37 @@ class WeatherAPI {
     $this->db->query("SET timezone = '+01:00'");
   }
 
+  function get_numeric($val) { 
+    if (is_numeric($val)) { 
+      return $val + 0; 
+    } 
+    return 0; 
+  } 
+
   function updateTimestamp($address, $time) {
-    $updatestmt = $this->db->prepare('update uptimedata set uptime=? where address like ?');
-    $updatestmt->bind_param('is', $time, $address);
-    $updatestmt->execute();
-    if ($updatestmt->affected_rows == 0) {
+    $findstmt = $this->db->prepare('select id, uptime from uptimedata where address like ? order by id desc limit 1');
+    $findstmt->bind_param("s", $address);
+    $findstmt->execute();
+    $findstmt->bind_result($id, $uptime);
+    $findstmt->store_result();
+    $findstmt->fetch();
+    if ($findstmt->num_rows == 0) {
       $stmt2 = $this->db->prepare('insert into uptimedata (address, uptime) VALUES (?, ?)');
       $stmt2->bind_param('si', $address, $time);
       $stmt2->execute();
-     }
-    
+    } else {
+      if ($this->get_numeric($time) > $this->get_numeric($uptime)) {
+	echo "$time > $uptime \n ";
+	$updatestmt = $this->db->prepare('update uptimedata set uptime=? where address like ? and id = ?');
+	$updatestmt->bind_param('isi', $time, $address, $id);
+	$updatestmt->execute();
+      } else { 
+	echo "lower";
+	$insert = $this->db->prepare('insert into uptimedata (address, uptime) VALUES (?, ?)');
+	$insert->bind_param('si', $address, $time);
+	$insert->execute();
+      }
+    }
   }
 
   function getLocations() {
