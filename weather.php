@@ -155,18 +155,20 @@ class WeatherAPI {
   function readData() {
     $this->sendResponseHeader("text/html");
     $datetime = new DateTime();
-    echo "<html><head/><body>";
-    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.humidity, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.timestamp desc limit 100');
+    $currtime = $datetime->getTimeStamp();
+echo "<html><head/><body>";
+    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.humidity, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.timestamp desc limit 200');
     $stmt->execute();
     $stmt->bind_result($id, $location, $location_name, $temperature, $humidity, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
     echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Humidity (DHT11)</td><td>Registered time</td></tr>";
     while ($stmt->fetch()) {
-      $timeofthis = new DateTime();
-      $timeofthis->setTimeStamp($timestamp);
-      $difftime = $datetime->diff($timeofthis);
-      $diffstr = $difftime->format(' %H:%I:%S');
-      echo "<tr><td>$id</td><td>$diffstr</td><td>$location_name / $location</td><td>$temperature</td><td>$humidity</td><td>$reg_time</td></tr>";
+      $timediff = $currtime - $timestamp;
+      $seconds = $timediff % 60;
+      $minutes = (int) (($timediff % 3600) / 60);
+      $hours = (int) ($timediff / 3600);
+      $timestr = sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds);
+      echo "<tr><td>$id</td><td>" . $timestr ." </td><td>$location_name / $location</td><td>$temperature</td><td>$humidity</td><td>$reg_time</td></tr>";
     }
     $stmt->close();
     echo "</table></body></html>";
