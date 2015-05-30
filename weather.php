@@ -151,6 +151,15 @@ class WeatherAPI {
     $stmt->close();
     return array_reverse($data);
   }
+
+  function timeSince($timestamp, $currtime) {
+    $timediff = $currtime - $timestamp;
+    $seconds = $timediff % 60;
+    $minutes = (int) (($timediff % 3600) / 60);
+    $hours = (int) ($timediff / 3600);
+    $timestr = sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds);
+    return $timestr;
+  }
     
   function readData() {
     $this->sendResponseHeader("text/html");
@@ -161,14 +170,11 @@ echo "<html><head/><body>";
     $stmt->execute();
     $stmt->bind_result($id, $location, $location_name, $temperature, $humidity, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
-    echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Humidity (DHT11)</td><td>Registered time</td></tr>";
+    echo "<tr><td>ID</td><td>time since</td><td>location</td><td>Temperature</td><td>Humidity (DHT11)</td><td>Time since registration</td></tr>";
     while ($stmt->fetch()) {
-      $timediff = $currtime - $timestamp;
-      $seconds = $timediff % 60;
-      $minutes = (int) (($timediff % 3600) / 60);
-      $hours = (int) ($timediff / 3600);
-      $timestr = sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds);
-      echo "<tr><td>$id</td><td>" . $timestr ." </td><td>$location_name / $location</td><td>$temperature</td><td>$humidity</td><td>$reg_time</td></tr>";
+      $timestr = $this->timeSince($timestamp, $currtime);
+      $timereg = $this->timeSince($reg_time, $currtime);
+      echo "<tr><td>$id</td><td>" . $timestr ." </td><td>$location_name / $location</td><td>$temperature</td><td>$humidity</td><td>$timereg</td></tr>";
     }
     $stmt->close();
     echo "</table></body></html>";
