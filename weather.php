@@ -198,32 +198,6 @@ echo "<html><head/><body>";
     $stmt->close();
   }
 
-
-  function addData() {
-    if (isset($_POST["location"]) && isset($_POST["temperature"])) {
-      $location = $_POST["location"];
-      $temperature = $_POST["temperature"];
-      $timestamp = $_POST["timestamp"];
-      $dateTime = new DateTime();
-      $reg_timestamp = $dateTime->getTimeStamp();
-      $stmt = $this->db->prepare('insert into weather (location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?)');
-      $stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
-      $stmt->execute();
-      $stmt->close();
-      $this->sendResponseHeader("text/plain");
-      echo "OK";
-    } else {
-      sendErrorHeader();
-    }
-  }
-
-  function isValidPost() {
-    if (isset($_POST["location"]) && isset($_POST["temperature"])) {
-      return true;
-    }
-    return false;
-  }
- 
   function __destruct() {
     $this->db->close();
   }
