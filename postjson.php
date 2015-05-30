@@ -10,11 +10,25 @@ if (isset($_POST["jsontempdata"])) {
     
     $data = json_decode($_POST["jsontempdata"], true);
     $i = 0;
+
+    if (array_key_exists("uptime", $data)) {
+      $dateTime = new DateTime();
+      $timestamp = $dateTime->getTimeStamp();
+      $post_time = $timestamp - $data["uptime"];
+    }
+
     foreach ($data["data"] as $value) {
-      if (array_key_exists("humidity", $value)) {
-	 $weatherapi->addDataRowH($value["location"], $value["temperature"], $value["timestamp"], $value["humidity"]);
+      if (array_key_exists("uptime", $value)) {
+	$datatime = $post_time + $value["uptime"];
 	} else {
-	  $weatherapi->addDataRow($value["location"], $value["temperature"], $value["timestamp"]);
+	  $datatime = $value["timestamp"];
+	}
+
+
+      if (array_key_exists("humidity", $value)) {
+	 $weatherapi->addDataRowH($value["location"], $value["temperature"], $datatime, $value["humidity"]);
+	} else {
+	  $weatherapi->addDataRow($value["location"], $value["temperature"], $datatime);
 	}
 	$i++;
     }
