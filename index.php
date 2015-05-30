@@ -4,10 +4,6 @@ error_reporting(E_ALL | E_STRICT);
 include 'weather.php';
 
 $api = new WeatherAPI;
-if ($api->isValidPost()) {
-    $api->addData();
-  } else {
-    $api->readData();
-  } 
+$api->readData();
 ?>
 
