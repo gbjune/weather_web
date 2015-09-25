@@ -11,7 +11,7 @@ class WeatherAPI {
 			   $data["password"],
 			   $data["database"]);
     $this->db->autocommit(FALSE);
-    $this->db->query("SET timezone = '+01:00'");
+    $this->db->query("SET timezone = '+00:00'");
   }
 
   function get_numeric($val) { 
@@ -105,7 +105,6 @@ class WeatherAPI {
     $stmt->bind_param('sii', $location, $tsbegin, $tsend);
     $stmt->execute();
     $stmt->bind_result($id, $humidity, $timestamp);
-    $datetime = new DateTime();
     // we want the first returned row to be the last in the set,                                          
     // as it is returned descencing (to get limit)                                                        
     while ($stmt->fetch()) {
@@ -123,7 +122,6 @@ class WeatherAPI {
     $stmt->bind_param('sii', $location, $tsbegin, $tsend);
     $stmt->execute();
     $stmt->bind_result($id, $temperature, $timestamp);
-    $datetime = new DateTime();
     // we want the first returned row to be the last in the set,                
     // as it is returned descencing (to get limit)                              
     while ($stmt->fetch()) {
@@ -140,7 +138,7 @@ class WeatherAPI {
     $stmt->bind_param('si', $location, $number);
     $stmt->execute();
     $stmt->bind_result($id, $temperature, $timestamp);
-    $datetime = new DateTime();
+    
     // we want the first returned row to be the last in the set, 
     // as it is returned descencing (to get limit)
     $i = $stmt->num_rows ;
@@ -166,7 +164,7 @@ class WeatherAPI {
     $datetime = new DateTime();
     $currtime = $datetime->getTimeStamp();
 echo "<html><head/><body>";
-    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.humidity, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.timestamp desc limit 200');
+    $stmt = $this->db->prepare('SELECT t1.id, t1.location, t2.location_name, t1.temperature, t1.humidity, t1.timestamp, t1.registered_time FROM weather t1 LEFT JOIN locations t2 on t1.location LIKE t2.location  order by t1.id desc limit 200');
     $stmt->execute();
     $stmt->bind_result($id, $location, $location_name, $temperature, $humidity, $timestamp, $reg_time);
     echo "<table border=1 cellpadding=2>";
@@ -178,30 +176,6 @@ echo "<html><head/><body>";
     }
     $stmt->close();
     echo "</table></body></html>";
-  }
-
-  function addDataRow($location, $temperature, $timestamp) {
-    $dateTime = new DateTime();
-    $reg_timestamp = $dateTime->getTimeStamp();
-    $stmt = $this->db->prepare('insert into weather (location, temperature, timestamp, registered_time) VALUES(?, ?, ?, ?);');
-    if ($stmt == false) { 
-      echo"Error" . $this->db->errno;
-    }
-    $stmt->bind_param("sdii", $location, $temperature, $timestamp, $reg_timestamp);
-    $stmt->execute();
-    $stmt->close();
-  }
-
-  function addDataRowH($location, $temperature, $timestamp, $humidity) {
-    $dateTime = new DateTime();
-    $reg_timestamp = $dateTime->getTimeStamp();
-    $stmt = $this->db->prepare('insert into weather (location, temperature, humidity, timestamp, registered_time) VALUES(?, ?, ?, ?, ?);');
-    if ($stmt == false) {
-      echo"Error" . $this->db->errno;
-    }
-    $stmt->bind_param("sddii", $location, $temperature, $humidity, $timestamp, $reg_timestamp);
-    $stmt->execute();
-    $stmt->close();
   }
 
   function __destruct() {
