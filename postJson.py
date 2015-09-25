@@ -8,43 +8,37 @@ from pprint import pprint
 import datetime
 import time
 import mysql.connector
-import mydatabase
-import pytz
-import calendar
+import mydatabase 
+import pytz 
+import calendar 
+import urllib
 
-#cgitb.enable()
-
-print ("Content-Type: text/html;charset=utf-8")
+print ("Content-Type: text/plain;charset=utf-8")
 print ("")
+data = sys.stdin.read ()
+inputdata = urllib.parse.parse_qs (data)
+connection = mydatabase.createDatabaseConnection ()
+timezones = mydatabase.getTimeZones (connection) 
 
-
-POST={}
-args=sys.stdin.read().split('&')
-for arg in args: 
-    t=arg.split('=')
-    if len(t)>1: k, v=arg.split('='); POST[k]=v
-
-connection = mydatabase.createDatabaseConnection()
-timezones = mydatabase.getTimeZones(connection)
-
-if ("jsontempdata" in POST):
-    jsondata = json.loads(POST["jsontempdata"])
-    #pprint(jsondata)
-    mydatabase.addUptime(connection, jsondata['uptime'], jsondata['id'], jsondata['version'])
-    regtime = (calendar.timegm(time.gmtime()))
-    boottime = (regtime) - int(jsondata['uptime'])
-    print ("Boot time: " + str(datetime.datetime.fromtimestamp(boottime)))
-    for measurement in jsondata['data']:
-        timestamp = boottime + int(measurement['uptime']);
-        humidity = None
-        if ('humidity' in measurement): 
-            humidity = int(float(measurement['humidity'])) 
-        mydatabase.addMeasurement(connection, 
-                                  measurement['location'], 
-                                  float(measurement['temperature']), 
-                                  humidity,
-                                  timestamp,
-                                  regtime)
-
-connection.close()
-
+jsondata = json.loads (data)
+    
+mydatabase.addUptime (connection, 
+                      jsondata['uptime'], 
+                      jsondata['id'],
+                      jsondata['version']) 
+regtime = (calendar.timegm (time.gmtime ()))
+boottime = (regtime) - int (jsondata['uptime'])
+print ("Boot time: " + str (datetime.datetime.fromtimestamp (boottime))) 
+if 'data' in jsondata:
+    for  measurement in jsondata['data']:
+        timestamp = boottime + int (measurement['uptime']);
+        humidity = None 
+        if ('humidity' in measurement):
+            humidity = int (float (measurement['humidity']))
+    
+        mydatabase.addMeasurement (connection,
+                                   measurement['location'],
+                                   float (measurement['temperature']),
+                                   humidity, timestamp, regtime)
+    
+connection.close ()
