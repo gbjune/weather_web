@@ -55,22 +55,32 @@ def addUptime(connection, new_uptime, identifier, version):
     data = { 'addr' : identifier }
     query = ("SELECT id, uptime from uptimedata where address like %(addr)s order by id desc limit 1")
     cursor.execute(query, data)
-    for (tid, uptime) in cursor:
-        if (int(uptime) > int(new_uptime)):
-            query2 = ("insert into uptimedata (address, uptime,version) values(%(addr)s, %(uptime)s, %(version)s)")
-            data2 = { 
-                'addr' : identifier,
-                'uptime' : new_uptime,
-                'version': version
-                }
-            cursor.execute(query2, data2)
-        else:
-            query2 = ("update uptimedata set uptime = %(uptime)s where id = %(id)s")
-            data2 = { 
-                'uptime' : new_uptime,
-                'id' : tid
-                }
-            cursor.execute(query2, data2)
+    rows = cursor.fetchall()
+    if (len(rows) == 0):
+        query2 = ("insert into uptimedata (address, uptime,version) values(%(addr)s, %(uptime)s, %(version)s)")
+        data2 = {
+            'addr' : identifier,
+            'uptime' : new_uptime,
+            'version': version
+            }
+        cursor.execute(query2, data2)
+    else:
+        for (tid, uptime) in rows:
+            if (int(uptime) > int(new_uptime)):
+                query2 = ("insert into uptimedata (address, uptime,version) values(%(addr)s, %(uptime)s, %(version)s)")
+                data2 = { 
+                    'addr' : identifier,
+                    'uptime' : new_uptime,
+                    'version': version
+                    }
+                cursor.execute(query2, data2)
+            else:
+                query2 = ("update uptimedata set uptime = %(uptime)s where id = %(id)s")
+                data2 = { 
+                    'uptime' : new_uptime,
+                    'id' : tid
+                    }
+                cursor.execute(query2, data2)
             
     cursor.close()
     connection.commit()

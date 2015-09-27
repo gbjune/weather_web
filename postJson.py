@@ -25,7 +25,8 @@ jsondata = json.loads (data)
 mydatabase.addUptime (connection, 
                       jsondata['uptime'], 
                       jsondata['id'],
-                      jsondata['version']) 
+                      jsondata['version'])
+ 
 regtime = (calendar.timegm (time.gmtime ()))
 boottime = (regtime) - int (jsondata['uptime'])
 print ("Boot time: " + str (datetime.datetime.fromtimestamp (boottime))) 
