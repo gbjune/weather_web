@@ -20,7 +20,8 @@ def get_location_name(connection, address):
     cursor.execute(query, data)
     result = cursor.fetchone()
     cursor.close()
-    return result[0]
+    resultstr = "<a href=\"day.php?location={}\">{}</a>".format(result[0], result[0])
+    return resultstr
 
 
 def get_uptime(connection, address):
@@ -59,11 +60,18 @@ def get_locations(connection):
         date = datetime.datetime.now() - datetime.datetime.fromtimestamp(timestamp) 
         age = "{:02d}:{:02d}:{:02d}".format(date.seconds//3600, (date.seconds//60)%60, date.seconds%60)
         upage = "{:02d}:{:02d}:{:02d}".format(uptime_age.seconds//3600, (uptime_age.seconds//60)%60, uptime_age.seconds%60)
+        bgcolor = "#00ff00"
+        if (uptime_age.seconds > (15 * 60)):
+            if (uptime_age.seconds > (25 * 60)):
+                bgcolor="#ff0000"
+            else:
+                bgcolor="#ffff00"
+
         query3 = "select location, temperature from weather where location like %(loc)s and timestamp=%(timestamp)s"
         cursor3.execute(query3, data3)
         print("<table border=1 cellpadding=2>")
         print("<tr><td align=center>Booted</td><td align=center>Uptime</td><td align=center>Uptime age</td><td align=center>Version</td></tr>")
-        print("<tr><td>{}</td><td align=center>{}</td><td align=center>{}</td><td align=center>{}</td></tr>".format(boot_time, uptime, upage, version))
+        print("<tr><td>{}</td><td align=center>{}</td><td bgcolor=\"{}\" align=center>{}</td><td align=center>{}</td></tr>".format(boot_time, uptime, bgcolor, upage, version))
         print("<tr><td colspan=2 align=center>Sensor</td><td align=center>Temperature</td><td align=center>Age</td></tr>")
         for (location, temperature) in cursor3.fetchall():
             print("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(get_location_name(connection, location), location, temperature, age))
