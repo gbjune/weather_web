@@ -32,8 +32,22 @@ if (isset($_GET["location2"])) {
 
 $data1 = $api->readDataTimeRange($location, $beginTime, $endTime);
 
+$minimum = 0;
+$maximum = 20;
+
+foreach ($data1 as $value) {
+  $minimum = min($value[2], $minimum);
+  $maximum = max($value[2], $maximum);
+}
+
 if ($include2 == True) {
   $data2 = $api->readDataTimeRange($location2, $beginTime, $endTime);
+
+  foreach ($data2 as $value) {
+    $minimum = min($value[2], $minimum);
+    $maximum = max($value[2], $maximum);
+  }
+
 
   $values = $api->mergeArrays($data1, $data2);
   $legendData = array($location, $location2);
@@ -44,7 +58,10 @@ if ($include2 == True) {
   $plotColors = array("red");
 }
 
-$plot->SetPlotAreaWorld($beginTime, NULL, $endTime, NULL);
+$minimum = round($minimum - 2);
+$maximum = round($maximum + 2);
+
+$plot->SetPlotAreaWorld($beginTime, $minimum, $endTime, $maximum);
 $plot->SetImageBorderType('plain');
 $plot->SetPlotType('lines');
 $plot->SetDataType('data-data');
