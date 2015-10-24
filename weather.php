@@ -11,7 +11,7 @@ class WeatherAPI {
 			   $data["password"],
 			   $data["database"]);
     $this->db->autocommit(FALSE);
-    $this->db->query("SET timezone = '+00:00'");
+    $this->db->query("SET timezone = '+01:00'");
   }
 
   function get_numeric($val) { 
