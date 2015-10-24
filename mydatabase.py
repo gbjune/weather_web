@@ -27,24 +27,15 @@ def createDatabaseConnection():
     return connection
 
 
-def addMeasurement(connection, location, temperature, humidity, timestamp, regtime):
+def addMeasurement(connection, location, temperature, timestamp, regtime):
     cursor = connection.cursor()
-    if (humidity is None):
-        query = ("INSERT into weather (location, temperature, timestamp, registered_time) "
-                 "VALUES (%(loc)s, %(temp)s, %(timestamp)s, %(reg)s )")
-        data = { 'loc': location,
-                 'temp': temperature,
-                 'timestamp': timestamp,
-                 'reg' : regtime}
-    else:
-        query = ("INSERT into weather (location, temperature, humidity, timestamp, registered_time) "
-                 "VALUES (%(loc)s, %(temp)s, %(humid)s, %(timestamp)s, %(reg)s )")
-        
-        data = { 'loc': location,
-                 'temp': temperature,
-                 'humid': humidity,
-                 'timestamp': timestamp,
-                 'reg': regtime}
+    query = ("INSERT into weather (location, temperature, timestamp, registered_time) "
+             "VALUES (%(loc)s, %(temp)s, %(timestamp)s, %(reg)s )")
+    data = { 'loc': location,
+             'temp': temperature,
+             'timestamp': timestamp,
+             'reg' : regtime }
+
     cursor.execute(query, data)
     cursor.close()
     connection.commit()
@@ -60,6 +51,21 @@ def addPressureMeasurement(connection, identifier, pressure, timestamp):
     cursor.execute(query, data)
     cursor.close()
     connection.commit()
+
+
+def addHumidityMeasurement(connection, identifier, humidity, timestamp):
+    cursor = connection.cursor()
+    data = { 'location': identifier,
+             'humidity': humidity,
+             'timestamp': timestamp }
+
+    query =  ("insert into humidity (location, humidity, timestamp) VALUES (%(l\
+ocation)s, %(humidity)s, %(timestamp)s)")
+
+    cursor.execute(query, data)
+    cursor.close()
+    connection.commit()
+
 
             
 def addUptime(connection, new_uptime, identifier, version): 

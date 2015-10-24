@@ -33,14 +33,17 @@ print ("Boot time: " + str (datetime.datetime.fromtimestamp (boottime)))
 if 'data' in jsondata:
     for  measurement in jsondata['data']:
         timestamp = boottime + int (measurement['uptime']);
-        humidity = None 
+        
         if ('humidity' in measurement):
             humidity = int (float (measurement['humidity']))
-    
+            mydatabase.addHumidityMeasurement(connection,
+                                              jsondata['id'],
+                                              humidity,
+                                              timestamp)
         mydatabase.addMeasurement (connection,
                                    measurement['location'],
                                    float (measurement['temperature']),
-                                   humidity, timestamp, regtime)
+                                   timestamp, regtime)
     
         if ('pressure' in measurement):
             mydatabase.addPressureMeasurement(connection,
