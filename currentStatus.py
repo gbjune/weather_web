@@ -61,8 +61,8 @@ def get_locations(connection):
         age = "{:02d}:{:02d}:{:02d}".format(date.seconds//3600, (date.seconds//60)%60, date.seconds%60)
         upage = "{:02d}:{:02d}:{:02d}".format(uptime_age.seconds//3600, (uptime_age.seconds//60)%60, uptime_age.seconds%60)
         bgcolor = "#00ff00"
-        if (uptime_age.seconds > (15 * 60)):
-            if (uptime_age.seconds > (25 * 60)):
+        if (uptime_age.seconds > (31 * 60)):
+            if (uptime_age.seconds > (36 * 60)):
                 bgcolor="#ff0000"
             else:
                 bgcolor="#ffff00"
