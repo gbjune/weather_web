@@ -21,7 +21,7 @@ connection = mydatabase.createDatabaseConnection ()
 timezones = mydatabase.getTimeZones (connection) 
 
 jsondata = json.loads (data)
-    
+
 mydatabase.addUptime (connection, 
                       jsondata['uptime'], 
                       jsondata['id'],
@@ -42,4 +42,10 @@ if 'data' in jsondata:
                                    float (measurement['temperature']),
                                    humidity, timestamp, regtime)
     
+        if ('pressure' in measurement):
+            mydatabase.addPressureMeasurement(connection,
+                                              jsondata['id'],
+                                              float(measurement['pressure']),
+                                              timestamp)
+
 connection.close ()

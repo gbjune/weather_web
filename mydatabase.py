@@ -49,6 +49,18 @@ def addMeasurement(connection, location, temperature, humidity, timestamp, regti
     cursor.close()
     connection.commit()
     
+def addPressureMeasurement(connection, identifier, pressure, timestamp):
+    cursor = connection.cursor()
+    data = { 'location': identifier,
+             'pressure': pressure,
+             'timestamp': timestamp }
+
+    query =  ("insert into pressure (location, pressure, timestamp) VALUES (%(location)s, %(pressure)s, %(timestamp)s)")
+
+    cursor.execute(query, data)
+    cursor.close()
+    connection.commit()
+
             
 def addUptime(connection, new_uptime, identifier, version): 
     cursor = connection.cursor()
