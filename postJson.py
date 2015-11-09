@@ -18,7 +18,6 @@ print ("")
 data = sys.stdin.read ()
 inputdata = urllib.parse.parse_qs (data)
 connection = mydatabase.createDatabaseConnection ()
-timezones = mydatabase.getTimeZones (connection) 
 
 jsondata = json.loads (data)
 

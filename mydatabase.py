@@ -4,16 +4,6 @@ import mysql.connector
 import configparser
 import pprint
 
-def getTimeZones(connection):
-    cursor = connection.cursor()
-    query = ("SELECT location, timezone from locations")
-    cursor.execute(query)
-    timezones = {}
-    for (location, timezone) in cursor:
-        timezones[location] = timezone
-    cursor.close()
-    return timezones
-
 def createDatabaseConnection():
     config = configparser.RawConfigParser(allow_no_value=True)
     config.read('/home1/geirbjun/database.ini')
