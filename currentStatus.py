@@ -125,31 +125,28 @@ def get_data_and_print_webpage():
           "integrity=\"sha512-dTfge/zgoMYpP7QbHy4gWMEGsbsdZeCXz7irItjcC3sPUFtf0kuFbDz/ixG7ArTxmDjLXDmezHubeNikyKGVyQ==\" " 
           "crossorigin=\"anonymous\">")
     print("<head/><body>")
-    print("<table class=\"table\">")
+    print("<table class=\"table table-condensed\">")
     for (last, identifier, location) in get_locations(connection):
         (warn, age, boot_time, uptime, ver) = get_uptime(connection, identifier)
 
         print("<tr><td>Location</td><td>{}</td><td>Identifier</td>"
               "<td>{}</td><td>Version</td><td>{}</td></tr>".format(location, identifier, ver))
 
-        print("<tr><td>Boot time</td><td>{}</td><td>Uptime</td><td>{}</td><td>Time since report</td><td class=\"{}\">{}</td></tr>".format(boot_time, 
-                                                                                                                                uptime,
-                                                                                                                                map_uptime_warn_to_color(warn)
-                                                                                                                                , age))
+        print("<tr><td>Boot time</td><td>{}</td><td>Uptime</td>"
+              "<td>{}</td><td>Time since report</td><td class=\"{}\">{}</td></tr>".format(boot_time, 
+                                                                                          uptime,
+                                                                                          map_uptime_warn_to_color(warn)
+                                                                                          , age))
 
         
         (pressure, time_since_p) = get_pressure_data(connection, identifier)
         (humidity, time_since_h) = get_humidity_data(connection, identifier)
-        if pressure is not None or humidity is not None:
 
-            print("<tr>")
-            if pressure is not None:
-                print("<td>Pressure</td><td>{} kPa</td><td>Time since</td><td>{}</td>".format(pressure, time_since_p))
-            if humidity is not None:
-                print("<td>Humidity</td><td>{} %</td><td>Time since</td><td>{}</td>".format(humidity, time_since_h))
-            print ("</tr>")
-
-
+        if pressure is not None:
+            print("<tr><td>Pressure</td><td>{} kPa</td><td>Time since</td><td>{}</td></tr>".format(pressure, time_since_p))
+        if humidity is not None:
+            print("<tr><td>Humidity</td><td>{} %</td><td>Time since</td><td>{}</td></tr>".format(humidity, time_since_h))
+            
         print("<tr><td>Temperature(s)</td><td>Name</td><td>Temperature</td><td>Time since</td></tr>")
         for (sname, temperature, time_since) in get_sensor_data(connection, identifier):
             print("<tr><td></td><td><a href=\"https://www.geirbjune.com/~geirbjun/weather/day.php?location={}\">"
