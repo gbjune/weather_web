@@ -85,9 +85,9 @@ def get_data_and_print_webpage():
         time_since_last_update = uptimedata[0]
         print("<tr><td>Location</td><td>{}</td><td>Identifier</td><td>{}</td><td>Version</td><td>{}</td></tr>".format(location[1], location[0], uptimedata[3]))
         print("<tr><td>Boot time</td><td>{}</td><td>Uptime</td><td>{}</td><td>Time since report</td><td {}>{}</td></tr>".format(uptimedata[1], uptimedata[2], uptimedata[0][0], uptimedata[0][1]))
-        print("<tr><td colspan=2>Sensors</td></tr>")
+        print("<tr><td>Sensor</td><td>Name</td><td>Temperature</td><td>Time since</td></tr>")
         for sensor in get_sensor_data(connection, location[0]):
-            print("<tr><td>Name</td><td>{}</td><td>Temperature</td><td>{}</td><td>Time since report</td><td>{}</td></tr>".format(sensor[0], sensor[1], sensor[2]))
+            print("<tr><td></td><td><a href=\"https://www.geirbjune.com/~geirbjun/weather/day.php?location={}\">{}</a></td><td>{}</td><td>{}</td></tr>".format(sensor[0], sensor[0], sensor[1], sensor[2]))
         print("<tr bgcolor=\"#7f7f7f\"><td colspan=6></td></tr>")
 
     print("</table>")
