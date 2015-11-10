@@ -110,10 +110,10 @@ def get_sensor_data(connection, address):
 
 def map_uptime_warn_to_color(warnlevel):
     if (warnlevel == AgeWarn.ok):
-        return ""
+        return "info"
     elif (warnlevel == AgeWarn.warn):
-        return "bgcolor=#ffff00"
-    return "bgcolor=#ff0000"
+        return "warn"
+    return "danger"
 
 
 def get_data_and_print_webpage():
@@ -132,7 +132,7 @@ def get_data_and_print_webpage():
         print("<tr><td>Location</td><td>{}</td><td>Identifier</td>"
               "<td>{}</td><td>Version</td><td>{}</td></tr>".format(location, identifier, ver))
 
-        print("<tr><td>Boot time</td><td>{}</td><td>Uptime</td><td>{}</td><td>Time since report</td><td {}>{}</td></tr>".format(boot_time, 
+        print("<tr><td>Boot time</td><td>{}</td><td>Uptime</td><td>{}</td><td>Time since report</td><td class=\"{}\">{}</td></tr>".format(boot_time, 
                                                                                                                                 uptime,
                                                                                                                                 map_uptime_warn_to_color(warn)
                                                                                                                                 , age))
