@@ -49,7 +49,7 @@ class WeatherAPI {
 
   function getLocations() {
     $data = array();
-    $stmt = $this->db->prepare('select distinct location_name from locations order by location_name');
+    $stmt = $this->db->prepare('select distinct location_name from locations where is_sensor = 1 order by location_name');
     $stmt->execute();
     $stmt->bind_result($location);
     while ($stmt->fetch()) {
