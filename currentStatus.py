@@ -119,8 +119,13 @@ def map_uptime_warn_to_color(warnlevel):
 def get_data_and_print_webpage():
     print ("Content-Type: text/html;charset=utf-8\n\n")
     connection = mydatabase.createDatabaseConnection ()
-    print("<html><head/><body>")
-    print("<table border=1 cellpadding=2>")
+    print("<!DOCTYPE html>")
+    print("<html lang=\"en\">")
+    print("<link rel=\"stylesheet\" href=\"https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css\" "
+          "integrity=\"sha512-dTfge/zgoMYpP7QbHy4gWMEGsbsdZeCXz7irItjcC3sPUFtf0kuFbDz/ixG7ArTxmDjLXDmezHubeNikyKGVyQ==\" " 
+          "crossorigin=\"anonymous\">")
+    print("<head/><body>")
+    print("<table class=\"table\">")
     for (last, identifier, location) in get_locations(connection):
         (warn, age, boot_time, uptime, ver) = get_uptime(connection, identifier)
 
