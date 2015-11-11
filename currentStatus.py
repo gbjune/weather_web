@@ -121,9 +121,7 @@ def get_data_and_print_webpage():
     connection = mydatabase.createDatabaseConnection ()
     print("<!DOCTYPE html>")
     print("<html lang=\"en\">")
-    print("<link rel=\"stylesheet\" href=\"https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css\" "
-          "integrity=\"sha512-dTfge/zgoMYpP7QbHy4gWMEGsbsdZeCXz7irItjcC3sPUFtf0kuFbDz/ixG7ArTxmDjLXDmezHubeNikyKGVyQ==\" " 
-          "crossorigin=\"anonymous\">")
+    print("<link rel=\"stylesheet\" href=\"https://www.geirbjune.com/bootstrap/css/bootstrap.min.css\">")
     print("<head/><body>")
     print("<table class=\"table table-condensed\">")
     for (last, identifier, location) in get_locations(connection):
