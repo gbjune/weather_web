@@ -83,9 +83,10 @@ def addUptime(connection, new_uptime, identifier, version):
                     }
                 cursor.execute(query2, data2)
             else:
-                query2 = ("update uptimedata set uptime = %(uptime)s where id = %(id)s")
+                query2 = ("update uptimedata set uptime = %(uptime)s, version = %(version)s where id = %(id)s")
                 data2 = { 
                     'uptime' : new_uptime,
+                    'version': version,
                     'id' : tid
                     }
                 cursor.execute(query2, data2)
