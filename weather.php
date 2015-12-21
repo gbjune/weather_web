@@ -47,6 +47,17 @@ class WeatherAPI {
     }
   }
 
+  function getLocationsNotSensors() {
+    $data = array();
+    $stmt = $this->db->prepare('select distinct location_name from locations where is_sensor = 0 order by location_name');
+    $stmt->execute();
+    $stmt->bind_result($location);
+    while ($stmt->fetch()) {
+      $data[] = $location;
+    }
+    return $data;
+  }
+
   function getLocations() {
     $data = array();
     $stmt = $this->db->prepare('select distinct location_name from locations where is_sensor = 1 order by location_name');
@@ -114,8 +125,6 @@ class WeatherAPI {
     return array_reverse($data);
   }
 
-
-
   function readDataTimeRange($location, $tsbegin, $tsend) {
     $data = array();
     $stmt = $this->db->prepare('SELECT t1.id, t1.temperature, t1.timestamp FROM weather t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? AND t1.timestamp > ? AND t1.timestamp < ? order by id desc');
@@ -131,6 +140,19 @@ class WeatherAPI {
     return array_reverse($data);
   }
 
+  function readDataTimeRangePressure($location, $tsbegin, $tsend) {
+    $data = array();
+    $stmt = $this->db->prepare('SELECT t1.id, t1.pressure, t1.timestamp FROM pressure t1 INNER JOIN locations t2 on t1.location LIKE t2.location AND t2.location_name LIKE ? AND t1.timestamp > ? AND t1.timestamp < ? order by id desc');
+    $stmt->bind_param('sii', $location, $tsbegin, $tsend);
+    $stmt->execute();
+    $stmt->bind_result($id, $pressure, $timestamp);
+                                                                                
+    while ($stmt->fetch()) {
+      $data[] = array($timestamp, $timestamp  , $pressure);
+    }
+    $stmt->close();
+    return array_reverse($data); 
+  }
 
   function readNumberOfElements($location, $number) {
     $data = array();
