@@ -1,4 +1,4 @@
-#!/home1/geirbjun/python/Python-3.4.3/python
+#!/usr/bin/python3
 
 import cgitb
 import cgi

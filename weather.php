@@ -5,7 +5,7 @@ error_reporting(E_ALL | E_STRICT);
 class WeatherAPI {
   private $db;
   function __construct() {
-    $data = parse_ini_file("/home1/geirbjun/database.ini", false);
+    $data = parse_ini_file("/var/www/database.ini", false);
     $this->db = new mysqli($data["host"], 
 			   $data["user"], 
 			   $data["password"],

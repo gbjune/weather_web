@@ -1,4 +1,4 @@
-#!/home1/geirbjun/python/Python-3.5.1/python
+#!/usr/bin/python3
 
 import datetime
 import time

@@ -6,7 +6,7 @@ import pprint
 
 def createDatabaseConnection():
     config = configparser.RawConfigParser(allow_no_value=True)
-    config.read('/home1/geirbjun/database.ini')
+    config.read('/var/www/database.ini')
     
     
     connection = mysql.connector.connect(user=config.get('database','user'),
