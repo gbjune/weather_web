@@ -21,10 +21,16 @@ connection = mydatabase.createDatabaseConnection ()
 
 jsondata = json.loads (data)
 
+ip="N/A"
+
+if 'ip' in jsondata:
+    ip=jsondata['ip']
+
 mydatabase.addUptime (connection, 
                       jsondata['uptime'], 
                       jsondata['id'],
-                      jsondata['version'])
+                      jsondata['version'],
+                      ip)
  
 regtime = (calendar.timegm (time.gmtime ()))
 boottime = (regtime) - int (jsondata['uptime'])

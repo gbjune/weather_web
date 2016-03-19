@@ -58,39 +58,41 @@ ocation)s, %(humidity)s, %(timestamp)s)")
 
 
             
-def addUptime(connection, new_uptime, identifier, version): 
+def addUptime(connection, new_uptime, identifier, version, ip): 
     cursor = connection.cursor()
     data = { 'addr' : identifier }
     query = ("SELECT id, uptime from uptimedata where address like %(addr)s order by id desc limit 1")
     cursor.execute(query, data)
     rows = cursor.fetchall()
     if (len(rows) == 0):
-        query2 = ("insert into uptimedata (address, uptime,version) values(%(addr)s, %(uptime)s, %(version)s)")
+        query2 = ("insert into uptimedata (address, uptime,version, network_address) values(%(addr)s, %(uptime)s, %(version)s, %(ip)s)")
         data2 = {
             'addr' : identifier,
             'uptime' : new_uptime,
-            'version': version
-            }
+            'version': version,
+            'ip' : ip
+        }
         cursor.execute(query2, data2)
     else:
         for (tid, uptime) in rows:
             if (int(uptime) > int(new_uptime)):
-                query2 = ("insert into uptimedata (address, uptime,version) values(%(addr)s, %(uptime)s, %(version)s)")
+                query2 = ("insert into uptimedata (address, uptime,version, network_address) values(%(addr)s, %(uptime)s, %(version)s, %(ip)s)")
                 data2 = { 
                     'addr' : identifier,
                     'uptime' : new_uptime,
-                    'version': version
+                    'version': version,
+                    'ip'     : ip
                     }
                 cursor.execute(query2, data2)
             else:
-                query2 = ("update uptimedata set uptime = %(uptime)s, version = %(version)s where id = %(id)s")
+                query2 = ("update uptimedata set uptime = %(uptime)s, version = %(version)s, network_address=%(ip)s where id = %(id)s")
                 data2 = { 
                     'uptime' : new_uptime,
                     'version': version,
+                    'ip' : ip,
                     'id' : tid
                     }
                 cursor.execute(query2, data2)
-            
     cursor.close()
     connection.commit()
 

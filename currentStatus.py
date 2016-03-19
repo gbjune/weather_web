@@ -48,16 +48,16 @@ def format_uptime_age(uptime):
 
 def get_uptime(connection, address):
     cursor = connection.cursor()
-    query = "select uptime, version, registered_time from uptimedata where address like %(address)s order by id desc limit 1"
+    query = "select uptime, version, registered_time, network_address from uptimedata where address like %(address)s order by id desc limit 1"
     data = { 'address' : address }
     cursor.execute(query, data)
-    (rawuptime, version, registered_time) = cursor.fetchone()
+    (rawuptime, version, registered_time, ip) = cursor.fetchone()
     cursor.close()
     uptime = datetime.timedelta(seconds=rawuptime)
     boot_time_date = registered_time - datetime.timedelta(seconds=rawuptime)
     boot_time = boot_time_date.strftime("%a, %d %b %Y %H:%M:%S %Z")
     uptime_fmt = format_uptime_age(datetime.datetime.utcnow() - registered_time)
-    return (uptime_fmt[0], uptime_fmt[1], boot_time, str(uptime), version)
+    return (uptime_fmt[0], uptime_fmt[1], boot_time, str(uptime), version, ip)
 
 
 def time_since_timestamp(timestamp):
@@ -121,11 +121,11 @@ def get_data_and_print_webpage():
     connection = mydatabase.createDatabaseConnection ()
     print("<!DOCTYPE html>")
     print("<html lang=\"en\">")
-    print("<link rel=\"stylesheet\" href=\"https://www.geirbjune.com/bootstrap/css/bootstrap.min.css\">")
+    print("<link rel=\"stylesheet\" href=\"https://test.geirbjune.com/bootstrap/css/bootstrap.min.css\">")
     print("<head/><body>")
     print("<table class=\"table table-condensed\">")
     for (last, identifier, location) in get_locations(connection):
-        (warn, age, boot_time, uptime, ver) = get_uptime(connection, identifier)
+        (warn, age, boot_time, uptime, ver, ip) = get_uptime(connection, identifier)
 
         print("<tr><td>Location</td><td>{}</td><td>Identifier</td>"
               "<td>{}</td><td>Version</td><td>{}</td></tr>".format(location, identifier, ver))
@@ -135,6 +135,8 @@ def get_data_and_print_webpage():
                                                                                           uptime,
                                                                                           map_uptime_warn_to_color(warn)
                                                                                           , age))
+        if ip is not None:
+            print("<tr><td>Local IP</td><td>{}</td></tr>".format(ip))
 
         
         (pressure, time_since_p) = get_pressure_data(connection, identifier)
