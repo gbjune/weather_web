@@ -136,7 +136,7 @@ def get_data_and_print_webpage():
                                                                                           map_uptime_warn_to_color(warn)
                                                                                           , age))
         if ip is not None:
-            print("<tr><td>Local IP</td><td>{}</td></tr>".format(ip))
+            print("<tr><td>Local IP</td><td>{}</td><td colspan=2></td></tr>".format(ip))
 
         
         (pressure, time_since_p) = get_pressure_data(connection, identifier)
