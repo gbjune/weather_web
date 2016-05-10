@@ -9,7 +9,6 @@ import datetime
 import time
 import mysql.connector
 import mydatabase 
-import pytz 
 import calendar 
 import urllib
 
