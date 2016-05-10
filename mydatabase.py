@@ -1,8 +1,7 @@
-
+#!/usr/bin/python3
 
 import mysql.connector
 import configparser
-import pprint
 
 def createDatabaseConnection():
     config = configparser.RawConfigParser(allow_no_value=True)

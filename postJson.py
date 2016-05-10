@@ -1,13 +1,9 @@
 #!/usr/bin/python3
 
-import cgitb
-import cgi
 import sys
 import json
-from pprint import pprint
 import datetime
 import time
-import mysql.connector
 import mydatabase 
 import calendar 
 import urllib
