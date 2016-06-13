@@ -14,7 +14,7 @@ $prev = 1;
 $next = 0;
 $dayOffset = 0;
 if (isset($_GET["day"])) {
-  $dayOffset = $_GET["day"];
+  $dayOffset = htmlentities($_GET["day"]);
   $prev = $dayOffset + 1;
   $next = $dayOffset - 1;
   $date->sub(new DateInterval('P' . $dayOffset . 'D'));
@@ -26,7 +26,7 @@ $date->setTime(23,59,59);
 
 $getstr = 'dayformat=' . $date->format('M/d') .  '&begin=' . $start->getTimeStamp() . '&end=' . $date->getTimeStamp();
 if (isset($_GET["location"])) {
-  $location = $_GET["location"];
+  $location = htmlentities($_GET["location"]);
   $getstr = $getstr . '&location=' . $location;
   $nextstr = "&location=" . $location;
 } else {
@@ -34,7 +34,7 @@ if (isset($_GET["location"])) {
 }
 
 if (isset($_GET["location2"])) {
-  $location2 = $_GET["location2"];
+  $location2 = htmlentities($_GET["location2"]);
   $getstr = $getstr . '&location2=' . $location2;
   $nextstr = $nextstr . "&location2=" . $location2;
 } else {
