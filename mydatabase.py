@@ -6,8 +6,7 @@ import configparser
 def createDatabaseConnection():
     config = configparser.RawConfigParser(allow_no_value=True)
     config.read('/var/www/database.ini')
-    
-    
+        
     connection = mysql.connector.connect(user=config.get('database','user'),
                                          database=config.get('database','database'),
                                          password=config.get('database','password'),
@@ -28,7 +27,8 @@ def addMeasurement(connection, location, temperature, timestamp, regtime):
     cursor.execute(query, data)
     cursor.close()
     connection.commit()
-    
+
+ 
 def addPressureMeasurement(connection, identifier, pressure, timestamp):
     cursor = connection.cursor()
     data = { 'location': identifier,
@@ -48,8 +48,7 @@ def addHumidityMeasurement(connection, identifier, humidity, timestamp):
              'humidity': humidity,
              'timestamp': timestamp }
 
-    query =  ("insert into humidity (location, humidity, timestamp) VALUES (%(l\
-ocation)s, %(humidity)s, %(timestamp)s)")
+    query =  ("insert into humidity (location, humidity, timestamp) VALUES (%(location)s, %(humidity)s, %(timestamp)s)")
 
     cursor.execute(query, data)
     cursor.close()
