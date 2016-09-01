@@ -14,7 +14,7 @@ $prev = 1;
 $next = 0;
 $dayOffset = 0;
 if (isset($_GET["day"])) {
-  $dayOffset = htmlentites($_GET["day"]);
+  $dayOffset = htmlentities($_GET["day"]);
   $prev = $dayOffset + 1;
   $next = $dayOffset - 1;
   $date->sub(new DateInterval('P' . $dayOffset . 'D'));
