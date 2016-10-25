@@ -32,7 +32,7 @@ if (isset($_GET["location2"])) {
 
 $data1 = $api->readDataTimeRange($location, $beginTime, $endTime);
 
-$minimum = 0;
+$minimum = 2;
 $maximum = 20;
 
 foreach ($data1 as $value) {
@@ -73,6 +73,8 @@ $plot->SetDataColors($plotColors);
 
 $text = "Temperature plot: " . $_GET["dayformat"];
 $plot->SetTitle($text);
+
+$plot->SetDrawXGrid(True);
 
 $plot->TuneYAutoTicks(10, 'decimal', True);
 $plot->SetNumXTicks(24);
