@@ -90,7 +90,7 @@ def get_humidity_data(connection, identifier):
 def get_sensors(connection, address):
     cursor = connection.cursor()
     data = { 'loc' : address + '%' }
-    query = "select distinct location from weather where location like %(loc)s"
+    query = "select distinct location from latest_weather where location like %(loc)s"
     cursor.execute(query, data)
     rows = cursor.fetchall()
     cursor.close()
@@ -102,7 +102,7 @@ def get_sensor_data(connection, address):
     cursor = connection.cursor()
     for sensor in get_sensors(connection, address):
         data = { 'loc' : sensor[0] }
-        query = "select temperature, registered_time, timestamp from weather where location like %(loc)s order by timestamp desc limit 1"
+        query = "select temperature, registered_time, timestamp from latest_weather where location like %(loc)s order by timestamp desc limit 1"
         cursor.execute(query, data)
         row = cursor.fetchone()
         yield (sensor[1], row[0], time_since_timestamp(row[1]))

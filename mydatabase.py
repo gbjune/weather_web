@@ -55,7 +55,39 @@ def addHumidityMeasurement(connection, identifier, humidity, timestamp):
     connection.commit()
 
 
-            
+def addLatestWeather(connection, location, temperature, timestamp, regtime):
+    cursor = connection.cursor()
+    data = { 'location' : location }
+    query = ("select temperature, timestamp from latest_weather where location like %(location)s order by id desc limit 1")
+    cursor.execute(query, data)
+    rows = cursor.fetchall()
+    if (len(rows) == 0):
+           query = ("INSERT into latest_weather (location, temperature, timestamp, registered_time) "
+                    "VALUES (%(loc)s, %(temp)s, %(timestamp)s, %(reg)s )")
+           data = { 'loc': location,
+                    'temp': temperature,
+                    'timestamp': timestamp,
+                    'reg' : regtime }
+
+           cursor.execute(query, data)
+           cursor.close()
+           connection.commit()
+    else:
+        for (temperature, ts) in rows:
+            if (int(ts) < timestamp):
+                query2 = ("update latest_weather set temperature = %(temp)s, timestamp = %(timestamp)s, registered_time = %(regtime)s where location like %(loc)s" )
+                data2 = {
+                    'loc' : location,
+                    'temp' : temperature,
+                    'timestamp' : timestamp,
+                    'regtime' : regtime
+                }
+
+                cursor.execute(query, data)
+                cursor.close()
+                connection.commit()
+
+
 def addUptime(connection, new_uptime, identifier, version, ip): 
     cursor = connection.cursor()
     data = { 'addr' : identifier }

@@ -44,7 +44,11 @@ if 'data' in jsondata:
                                    measurement['location'],
                                    float (measurement['temperature']),
                                    timestamp, regtime)
-    
+        mydatabase.addLatestWeather(connection,
+                                    measurement['location'],
+                                    float (measurement['temperature']),
+                                    timestamp, regtime)
+
         if ('pressure' in measurement):
             mydatabase.addPressureMeasurement(connection,
                                               jsondata['id'],
