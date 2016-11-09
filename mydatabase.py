@@ -71,7 +71,6 @@ def addLatestWeather(connection, location, temperature, timestamp, regtime):
 
            cursor.execute(query, data)
            cursor.close()
-           connection.commit()
     else:
         for (temperature, ts) in rows:
             if (int(ts) < timestamp):
@@ -83,9 +82,9 @@ def addLatestWeather(connection, location, temperature, timestamp, regtime):
                     'regtime' : regtime
                 }
 
-                cursor.execute(query, data)
+                cursor.execute(query2, data2)
                 cursor.close()
-                connection.commit()
+    connection.commit()
 
 
 def addUptime(connection, new_uptime, identifier, version, ip): 
