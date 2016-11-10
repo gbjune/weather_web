@@ -122,7 +122,7 @@ def get_data_and_print_webpage():
     print("<!DOCTYPE html>")
     print("<html lang=\"en\">")
     print("<link rel=\"stylesheet\" href=\"https://test.geirbjune.com/bootstrap/css/bootstrap.min.css\">")
-    print("<head/><body>")
+    print("<title>Weather system status</title></head><body>")
     print("<table class=\"table table-condensed\">")
     for (last, identifier, location) in get_locations(connection):
         (warn, age, boot_time, uptime, ver, ip) = get_uptime(connection, identifier)
