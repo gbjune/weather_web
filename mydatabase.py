@@ -72,7 +72,7 @@ def addLatestWeather(connection, location, temperature, timestamp, regtime):
            cursor.execute(query, data)
            cursor.close()
     else:
-        for (temperature, ts) in rows:
+        for (temp, ts) in rows:
             if (int(ts) < timestamp):
                 query2 = ("update latest_weather set temperature = %(temp)s, timestamp = %(timestamp)s, registered_time = %(regtime)s where location like %(loc)s" )
                 data2 = {
