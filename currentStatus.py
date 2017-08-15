@@ -146,11 +146,13 @@ def get_data_and_print_webpage():
             print("<tr><td>Pressure</td><td><a href=\"dayp.php?location={}\">{} kPa</a></td><td>Time since</td><td>{}</td></tr>".format(location, pressure, time_since_p))
         if humidity is not None:
             print("<tr><td>Humidity</td><td>{} %</td><td>Time since</td><td>{}</td></tr>".format(humidity, time_since_h))
-            
-        print("<tr><td>Temperature(s)</td><td>Name</td><td>Temperature</td><td>Time since</td></tr>")
-        for (sname, temperature, time_since) in get_sensor_data(connection, identifier):
-            print("<tr><td></td><td><a href=\"day.php?location={}\">"
-                  "{}</a></td><td>{}</td><td>{}</td></tr>".format(sname, sname, temperature, time_since))
+
+        sensordata = list(get_sensor_data(connection, identifier))
+        if len(sensordata) > 0:
+            print("<tr><td>Temperature(s)</td><td>Name</td><td>Temperature</td><td>Time since</td></tr>")
+            for (sname, temperature, time_since) in sensordata:
+                print("<tr><td></td><td><a href=\"day.php?location={}\">"
+                      "{}</a></td><td>{}</td><td>{}</td></tr>".format(sname, sname, temperature, time_since))
         if not last:
             print("<tr bgcolor=\"#7f7f7f\"><td colspan=6></td></tr>")
 
